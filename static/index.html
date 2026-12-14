@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sudharma's Agent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            geminiBg: '#131314',
+            geminiSurface: '#1e1f20',
+            geminiCard: '#282a2c',
+            geminiBorder: '#333537',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .prose pre {
+      background: #0e0e10;
+      border: 1px solid #333537;
+      border-radius: 0.75rem;
+      padding: 0.875rem;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+    }
+    .prose code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.875em;
+    }
+    .prose p {
+      margin-bottom: 0.65rem;
+      line-height: 1.65;
+    }
+    .prose p:last-child {
+      margin-bottom: 0;
+    }
+    .prose ul, .prose ol {
+      padding-left: 1.4rem;
+      margin: 0.5rem 0;
+      list-style: disc;
+    }
+    .prose ol {
+      list-style: decimal;
+    }
+  </style>
+</head>
+<body class="bg-geminiBg text-gray-100 h-screen flex flex-col overflow-hidden">
+
+  <!-- Top Bar -->
+  <header class="h-14 px-4 sm:px-6 flex items-center justify-between border-b border-geminiBorder/60 shrink-0">
+    <div class="flex items-center gap-2.5">
+      <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-blue-500 via-purple-500 to-pink-400 inline-block"></span>
+      <span class="font-medium text-base tracking-tight text-gray-100">Sudharma's Agent</span>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-geminiSurface text-gray-400 border border-geminiBorder">
+        4 Tools
+      </span>
+    </div>
+
+    <button
+      id="newChatBtn"
+      class="flex items-center gap-1.5 text-xs sm:text-sm px-3 py-1.5 rounded-full bg-geminiSurface hover:bg-geminiCard border border-geminiBorder text-gray-200 transition cursor-pointer"
+    >
+      <span>+ New chat</span>
+    </button>
+  </header>
+
+  <!-- Main Chat Area -->
+  <main id="chatScroll" class="flex-1 overflow-y-auto px-4 py-6">
+    <div id="chatContainer" class="max-w-3xl mx-auto flex flex-col gap-6">
+
+      <!-- Empty / Welcome State -->
+      <div id="welcomeState" class="py-10 sm:py-16 flex flex-col items-start">
+        <h1 class="text-3xl sm:text-4xl font-semibold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-2">
+          Hello, how can I help?
+        </h1>
+        <p class="text-gray-400 text-sm sm:text-base mb-8">
+          Ask me to crunch numbers, check city weather, or save and fetch your notes.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+          <button
+            data-prompt="Calculate (1450 * 0.18) + 299"
+            class="starter-chip text-left p-4 rounded-2xl bg-geminiSurface hover:bg-geminiCard border border-geminiBorder transition cursor-pointer"
+          >
+            <div class="text-sm font-medium text-gray-100">Calculator</div>
+            <div class="text-xs text-gray-400 mt-1">Calculate (1450 * 0.18) + 299</div>
+          </button>
+
+          <button
+            data-prompt="What is the current weather in Pune?"
+            class="starter-chip text-left p-4 rounded-2xl bg-geminiSurface hover:bg-geminiCard border border-geminiBorder transition cursor-pointer"
+          >
+            <div class="text-sm font-medium text-gray-100">Weather</div>
+            <div class="text-xs text-gray-400 mt-1">What is the current weather in Pune?</div>
+          </button>
+
+          <button
+            data-prompt="Save a note: Buy groceries and review PR by 5 PM"
+            class="starter-chip text-left p-4 rounded-2xl bg-geminiSurface hover:bg-geminiCard border border-geminiBorder transition cursor-pointer"
+          >
+            <div class="text-sm font-medium text-gray-100">Save Note</div>
+            <div class="text-xs text-gray-400 mt-1">Save a note: Buy groceries and review PR</div>
+          </button>
+
+          <button
+            data-prompt="Show all my saved notes"
+            class="starter-chip text-left p-4 rounded-2xl bg-geminiSurface hover:bg-geminiCard border border-geminiBorder transition cursor-pointer"
+          >
+            <div class="text-sm font-medium text-gray-100">Retrieve Notes</div>
+            <div class="text-xs text-gray-400 mt-1">Show all my saved notes</div>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Bottom Input Bar (Gemini Pill Style) -->
+  <footer class="px-4 pb-4 pt-2 shrink-0">
+    <div class="max-w-3xl mx-auto">
+      <form id="chatForm" class="rounded-3xl bg-geminiSurface border border-geminiBorder focus-within:border-gray-500 transition px-4 py-3 flex items-end gap-3">
+        <textarea
+          id="promptInput"
+          rows="1"
+          placeholder="Ask Sudharma's Agent..."
+          class="w-full bg-transparent text-gray-100 placeholder-gray-400 resize-none focus:outline-none text-sm sm:text-base max-h-40 leading-6"
+        ></textarea>
+        <button
+          id="sendBtn"
+          type="submit"
+          class="w-9 h-9 rounded-full bg-blue-500 hover:bg-blue-400 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shrink-0 transition cursor-pointer"
+          title="Send"
+        >
+          ➤
+        </button>
+      </form>
+      <p class="text-[11px] text-center text-gray-500 mt-2">
+        Sudharma's Agent can run calculator, weather, and notes tools.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const sessionId = "sess_" + Math.random().toString(36).slice(2, 10);
+    const chatScroll = document.getElementById("chatScroll");
+    const chatContainer = document.getElementById("chatContainer");
+    const welcomeState = document.getElementById("welcomeState");
+    const chatForm = document.getElementById("chatForm");
+    const promptInput = document.getElementById("promptInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const newChatBtn = document.getElementById("newChatBtn");
+
+    function scrollToBottom() {
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    promptInput.addEventListener("input", () => {
+      promptInput.style.height = "auto";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + "px";
+    });
+
+    promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.dispatchEvent(new Event("submit"));
+      }
+    });
+
+    document.querySelectorAll(".starter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        sendMessage(chip.dataset.prompt);
+      });
+    });
+
+    newChatBtn.addEventListener("click", async () => {
+      await fetch(`/api/reset?session_id=${encodeURIComponent(sessionId)}`, { method: "POST" });
+      chatContainer.innerHTML = "";
+      chatContainer.appendChild(welcomeState);
+      welcomeState.classList.remove("hidden");
+    });
+
+    function appendUserBubble(text) {
+      welcomeState.classList.add("hidden");
+      const row = document.createElement("div");
+      row.className = "flex justify-end";
+      row.innerHTML = `
+        <div class="max-w-[80%] rounded-3xl rounded-br-md bg-geminiCard px-4 py-3 text-sm sm:text-base text-gray-100 whitespace-pre-wrap">
+          ${escapeHtml(text)}
+        </div>
+      `;
+      chatContainer.appendChild(row);
+      scrollToBottom();
+    }
+
+    function createAssistantTurn() {
+      const row = document.createElement("div");
+      row.className = "flex items-start gap-3";
+
+      const avatar = document.createElement("div");
+      avatar.className = "w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 via-purple-500 to-pink-400 shrink-0 mt-0.5";
+
+      const body = document.createElement("div");
+      body.className = "flex-1 min-w-0 flex flex-col gap-2";
+
+      const toolsBox = document.createElement("div");
+      toolsBox.className = "flex flex-col gap-1.5";
+
+      const statusText = document.createElement("div");
+      statusText.className = "text-xs text-gray-400 animate-pulse";
+      statusText.textContent = "Thinking...";
+
+      const answerBox = document.createElement("div");
+      answerBox.className = "prose prose-invert max-w-none text-sm sm:text-base text-gray-100";
+
+      body.appendChild(toolsBox);
+      body.appendChild(statusText);
+      body.appendChild(answerBox);
+
+      row.appendChild(avatar);
+      row.appendChild(body);
+      chatContainer.appendChild(row);
+      scrollToBottom();
+
+      return { row, toolsBox, statusText, answerBox };
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    async function sendMessage(text) {
+      const trimmed = text.trim();
+      if (!trimmed || sendBtn.disabled) return;
+
+      promptInput.value = "";
+      promptInput.style.height = "auto";
+      sendBtn.disabled = true;
+
+      appendUserBubble(trimmed);
+      const turn = createAssistantTurn();
+      const activeToolCards = new Map();
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: trimmed, session_id: sessionId }),
+        });
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split("\n\n");
+          buffer = parts.pop();
+
+          for (const part of parts) {
+            if (!part.startsWith("data: ")) continue;
+            const event = JSON.parse(part.slice(6));
+
+            if (event.type === "tool_start") {
+              turn.statusText.textContent = `Running ${event.tool}...`;
+              const details = document.createElement("details");
+              details.className = "rounded-xl bg-geminiSurface border border-geminiBorder px-3 py-2 text-xs";
+              details.innerHTML = `
+                <summary class="cursor-pointer text-blue-300 font-medium">
+                  ⚙ Tool: ${escapeHtml(event.tool)}
+                </summary>
+                <pre class="mt-2 text-gray-300 overflow-x-auto">${escapeHtml(JSON.stringify(event.args, null, 2))}</pre>
+              `;
+              turn.toolsBox.appendChild(details);
+              activeToolCards.set(event.tool, details);
+              scrollToBottom();
+            } else if (event.type === "tool_end") {
+              const card = activeToolCards.get(event.tool);
+              if (card) {
+                const resBlock = document.createElement("div");
+                resBlock.className = "mt-2 pt-2 border-t border-geminiBorder text-emerald-300 whitespace-pre-wrap";
+                resBlock.textContent = "Result: " + event.result;
+                card.appendChild(resBlock);
+              }
+              scrollToBottom();
+            } else if (event.type === "message") {
+              turn.statusText.remove();
+              turn.answerBox.innerHTML = marked.parse(event.text);
+              scrollToBottom();
+            } else if (event.type === "error") {
+              turn.statusText.remove();
+              turn.answerBox.innerHTML = `<span class="text-red-400">Error: ${escapeHtml(event.message)}</span>`;
+            } else if (event.type === "done") {
+              turn.statusText.remove();
+            }
+          }
+        }
+      } catch (err) {
+        turn.statusText.remove();
+        turn.answerBox.innerHTML = `<span class="text-red-400">Connection error: ${escapeHtml(err.message)}</span>`;
+      } finally {
+        sendBtn.disabled = false;
+        promptInput.focus();
+      }
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendMessage(promptInput.value);
+    });
+  </script>
+</body>
+</html>
